@@ -1,0 +1,43 @@
+-- Create the database
+CREATE DATABASE IF NOT EXISTS face_recognition_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE face_recognition_db;
+
+-- USERS TABLE
+CREATE TABLE users (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    employee_image LONGBLOB,
+    image_filename VARCHAR(255)
+);
+
+-- PHOTOS TABLE
+CREATE TABLE photos (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    filename VARCHAR(255) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    file_data LONGBLOB NOT NULL,
+    file_size INT NOT NULL,
+    upload_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    user_id INT NOT NULL,
+    year VARCHAR(4),
+    month VARCHAR(20),
+    date VARCHAR(10),
+    event_name VARCHAR(255),
+    processed TINYINT(1) DEFAULT 0,
+    face_count INT DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- FACE_ENCODINGS TABLE
+CREATE TABLE face_encodings (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    photo_id INT NOT NULL,
+    encoding_data LONGTEXT NOT NULL,
+    face_location VARCHAR(255),
+    confidence_score FLOAT,
+    filename VARCHAR(255),
+    employee_allocated BOOLEAN DEFAULT FALSE,
+    bulk_processed BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (photo_id) REFERENCES photos(id)
+);
